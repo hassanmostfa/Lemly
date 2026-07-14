@@ -1,0 +1,3931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="لملي — تحصيل أجرة الميكروباص أوفلاين. اضغط على المقاعد لتتبع الركاب وتحصيل الأجرة.">
+  <meta name="theme-color" content="#12161c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="لملي">
+  <meta name="format-detection" content="telephone=no">
+  <title>لملي — تحصيل الأجرة</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+/* ============================================
+   Lemly Fare Collector — Design Tokens
+   ============================================ */
+:root {
+  --bg-primary: #12161c;
+  --bg-secondary: #1a2129;
+  --bg-elevated: #222b35;
+  --bg-card: rgba(26, 33, 41, 0.88);
+  --bg-glass: rgba(18, 22, 28, 0.72);
+  --bg-modal-overlay: rgba(8, 10, 14, 0.72);
+
+  --text-primary: #f2f4f6;
+  --text-secondary: #9aa5b1;
+  --text-muted: #6b7785;
+  --text-accent: #3dd6c6;
+
+  --accent: #3dd6c6;
+  --accent-hover: #5ee0d2;
+  --accent-dim: rgba(61, 214, 198, 0.14);
+  --accent-glow: rgba(61, 214, 198, 0.28);
+
+  --seat-empty: #3a4554;
+  --seat-empty-border: #5a6878;
+  --seat-empty-cushion: #465464;
+  --seat-occupied: #e24b4b;
+  --seat-occupied-border: #ff6b6b;
+  --seat-occupied-cushion: #c73d3d;
+  --seat-paid: #2fad6a;
+  --seat-paid-border: #4ccd82;
+  --seat-paid-cushion: #268a54;
+  --seat-partial: #e07a2f;
+  --seat-partial-border: #f0a050;
+  --seat-partial-cushion: #b86224;
+  --seat-disabled: #1a1f26;
+  --seat-disabled-border: #2a3038;
+  --seat-disabled-cushion: #151920;
+  --seat-driver: #2a6fdb;
+  --seat-driver-border: #4a8ff0;
+  --seat-driver-cushion: #1e58b0;
+
+  --cabin-shell: #1e2630;
+  --cabin-rim: #3a4656;
+  --cabin-floor: #161c24;
+  --cabin-aisle: #1a222c;
+  --windshield: rgba(120, 200, 230, 0.18);
+
+  --border-radius: 14px;
+  --border-radius-sm: 10px;
+  --border-radius-lg: 22px;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.42);
+  --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.07);
+
+  --gap: 10px;
+  --pad: 16px;
+
+  --font: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  --font-ar: 'Tajawal', 'Outfit', sans-serif;
+}
+
+[data-theme="light"] {
+  --bg-primary: #e8edf2;
+  --bg-secondary: #ffffff;
+  --bg-elevated: #f4f7fa;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --bg-modal-overlay: rgba(20, 28, 36, 0.4);
+  --text-primary: #161c24;
+  --text-secondary: #5a6776;
+  --text-muted: #8a97a6;
+  --text-accent: #0d9b8c;
+  --accent: #0d9b8c;
+  --accent-hover: #0bb5a3;
+  --accent-dim: rgba(13, 155, 140, 0.12);
+  --accent-glow: rgba(13, 155, 140, 0.22);
+  --seat-empty: #d8dee6;
+  --seat-empty-border: #b8c2ce;
+  --seat-empty-cushion: #c9d1db;
+  --cabin-shell: #d0d8e2;
+  --cabin-rim: #a8b4c2;
+  --cabin-floor: #e4e9ef;
+  --cabin-aisle: #dce3eb;
+  --windshield: rgba(80, 160, 200, 0.22);
+  --shadow: 0 2px 14px rgba(20, 40, 60, 0.08);
+  --shadow-lg: 0 8px 28px rgba(20, 40, 60, 0.12);
+  --glass-border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* ============================================
+   Reset & Base
+   ============================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-ar);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  height: 100%;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[dir="rtl"] {
+  font-family: var(--font-ar);
+}
+
+#app {
+  position: relative;
+  min-height: 100%;
+}
+
+.app-main {
+  position: relative;
+}
+
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(61, 214, 198, 0.12), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 60%, rgba(42, 111, 219, 0.08), transparent 50%),
+    radial-gradient(ellipse 50% 35% at 0% 80%, rgba(226, 75, 75, 0.06), transparent 45%),
+    var(--bg-primary);
+  pointer-events: none;
+}
+
+[data-theme="light"] .app-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(13, 155, 140, 0.1), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 60%, rgba(42, 111, 219, 0.06), transparent 50%),
+    var(--bg-primary);
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 10px;
+}
+
+/* ============================================
+   Top Bar
+   ============================================ */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 12px var(--pad);
+  background: var(--bg-glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: var(--glass-border);
+  flex-wrap: wrap;
+}
+
+.stats-toggle {
+  flex-shrink: 0;
+}
+.stats-toggle.is-active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.top-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+.trip-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.trip-controls__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.control-group--settings .icon-btn--settings {
+  width: 100%;
+  min-width: 44px;
+}
+
+.bottom-nav {
+  display: none;
+}
+.bottom-nav__inner {
+  width: 100%;
+}
+
+.top-bar__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top-bar__title .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--accent), #2a9b8f);
+  color: #0a1210;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+.top-bar__title .brand-name {
+  background: linear-gradient(90deg, var(--text-primary), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.top-bar__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.control-group label {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.select-styled,
+.input-styled {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: var(--glass-border);
+  border-radius: var(--border-radius-sm);
+  padding: 7px 11px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  min-width: 0;
+}
+.select-styled:focus,
+.input-styled:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.input-styled {
+  width: 70px;
+  text-align: center;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: var(--glass-border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), border-color var(--transition);
+}
+.icon-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+}
+.icon-btn--reset:hover {
+  border-color: rgba(226, 75, 75, 0.45);
+  color: var(--seat-occupied);
+}
+
+.date-display {
+  width: 100%;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 2px 0 0;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================
+   Statistics Panel
+   ============================================ */
+.stats-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--gap);
+  padding: var(--pad);
+}
+
+@keyframes statsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--border-radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card__label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stat-card__value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.stat-card__value.accent { color: var(--accent); }
+.stat-card__value.green { color: var(--seat-paid); }
+.stat-card__value.red { color: var(--seat-occupied); }
+.stat-card__value.orange { color: var(--seat-partial); }
+
+.progress-bar {
+  height: 4px;
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.progress-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--seat-paid));
+  border-radius: 4px;
+  transition: width 0.55s ease;
+  width: 0%;
+}
+
+/* ============================================
+   Vehicle Cabin Simulation
+   ============================================ */
+.vehicle-wrapper {
+  padding: 0 var(--pad) 8px;
+}
+
+.vehicle-cabin {
+  max-width: 380px;
+  margin: 0 auto;
+  position: relative;
+  animation: cabinIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cabinIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.vehicle-label {
+  display: none;
+}
+
+.vehicle-shell {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 18%),
+    var(--cabin-shell);
+  border: 3px solid var(--cabin-rim);
+  border-radius: 48% 48% 18px 18px / 28px 28px 18px 18px;
+  padding: 18px 14px 22px;
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -8px 24px rgba(0, 0, 0, 0.2);
+  overflow: visible;
+}
+
+.vehicle-shell--taxi {
+  border-radius: 42% 42% 16px 16px / 36px 36px 16px 16px;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.vehicle-shell--bus {
+  border-radius: 28px 28px 16px 16px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.vehicle-windshield {
+  height: 28px;
+  margin: 0 18% 14px;
+  border-radius: 40% 40% 8px 8px / 18px 18px 8px 8px;
+  background:
+    linear-gradient(180deg, rgba(180, 230, 255, 0.28), var(--windshield)),
+    linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  border: 1px solid rgba(180, 220, 240, 0.25);
+  box-shadow: inset 0 2px 8px rgba(100, 180, 220, 0.15);
+  position: relative;
+}
+
+.vehicle-windshield::after {
+  content: '';
+  position: absolute;
+  inset: 4px 20%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  opacity: 0.5;
+}
+
+.vehicle-nose {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36%;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 0.45;
+}
+
+.vehicle-floor {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 11px,
+      rgba(255, 255, 255, 0.015) 11px,
+      rgba(255, 255, 255, 0.015) 12px
+    ),
+    var(--cabin-floor);
+  border-radius: 12px;
+  padding: 12px 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  position: relative;
+  overflow: visible;
+  direction: ltr;
+}
+
+.payment-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.payment-link-line {
+  fill: none;
+  stroke: #3dd6c6;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  opacity: 0.75;
+  animation: linkPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes linkPulse {
+  0%, 100% { opacity: 0.55; stroke-width: 2; }
+  50% { opacity: 0.95; stroke-width: 2.5; }
+}
+
+.seat-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.seat-wrap--change-due .seat {
+  box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.45), var(--shadow-seat, 0 4px 12px rgba(0, 0, 0, 0.25));
+}
+
+.seat-change-btn {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 1px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+  color: #1a1200;
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(255, 152, 0, 0.4);
+  animation: changePulse 1.6s ease-in-out infinite;
+  white-space: nowrap;
+  max-width: 76px;
+}
+.seat-change-btn[hidden] {
+  display: none !important;
+}
+.seat-change-btn:hover,
+.seat-change-btn:focus-visible {
+  transform: translateY(-1px);
+  outline: 2px solid rgba(255, 193, 7, 0.55);
+  outline-offset: 1px;
+}
+.seat-change-btn__icon {
+  font-size: 0.64rem;
+  line-height: 1;
+  font-weight: 900;
+}
+.seat-change-btn__amt {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@keyframes changePulse {
+  0%, 100% { box-shadow: 0 2px 6px rgba(255, 152, 0, 0.4); }
+  50% { box-shadow: 0 2px 10px rgba(255, 193, 7, 0.7), 0 0 0 2px rgba(255, 193, 7, 0.18); }
+}
+
+.seat-tag {
+  font-size: 0.58rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.25;
+  max-width: 72px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: transparent;
+}
+.seat-tag--occupied .seat-tag__due { color: var(--seat-occupied); font-weight: 800; }
+.seat-tag--partial .seat-tag__due { color: var(--seat-partial); font-weight: 800; }
+.seat-tag--paid .seat-tag__paid { color: var(--seat-paid); font-weight: 800; }
+.seat-tag__paid { color: var(--seat-paid); }
+.seat-tag__due { color: var(--seat-occupied); }
+
+.seat__link-dot {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -2px;
+  font-size: 0.48rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 6px;
+  z-index: 4;
+  line-height: 1.2;
+}
+.seat__link-dot--from {
+  background: #2a6fdb;
+  color: #fff;
+}
+.seat__link-dot--to {
+  background: var(--accent);
+  color: #0a1210;
+}
+
+/* Change modal summary */
+.change-summary {
+  text-align: center;
+  padding: 8px 0 14px;
+}
+.change-summary__hero {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #ffd54f;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.change-summary__hero span {
+  font-size: 1rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-inline-start: 4px;
+}
+.change-summary__sub {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+.change-summary__detail {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.change-summary__detail strong {
+  color: var(--text-primary);
+}
+
+/* Vehicle rows */
+.seat-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+.seat-row:last-child {
+  margin-bottom: 0;
+}
+
+.seat-row--front {
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+.seat-row--driver {
+  justify-content: flex-start;
+  padding: 0 6px 4px;
+  margin-bottom: 10px;
+}
+
+.seat-aisle {
+  width: 22px;
+  flex-shrink: 0;
+  align-self: stretch;
+  min-height: 52px;
+  background: linear-gradient(90deg, transparent, var(--cabin-aisle), transparent);
+  border-radius: 4px;
+  opacity: 0.85;
+  position: relative;
+}
+
+.seat-aisle::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  bottom: 10%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    180deg,
+    var(--text-muted) 0 4px,
+    transparent 4px 8px
+  );
+  opacity: 0.35;
+}
+
+/* ============================================
+   Seat Chair Simulation (top-down)
+   ============================================ */
+.seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 60px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  transition: transform var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seat:active:not(.seat--driver):not(.seat--disabled) {
+  transform: scale(0.93);
+}
+
+.seat:focus-visible .seat__chair {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.seat__chair {
+  position: relative;
+  width: 56px;
+  height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: filter var(--transition), transform var(--transition);
+}
+
+.seat__back {
+  width: 46px;
+  height: 16px;
+  border-radius: 10px 10px 4px 4px;
+  border: 2px solid var(--seat-empty-border);
+  background: var(--seat-empty);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.06);
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+  z-index: 1;
+}
+
+.seat__cushion {
+  width: 52px;
+  height: 46px;
+  margin-top: -4px;
+  border-radius: 6px 6px 14px 14px;
+  border: 2px solid var(--seat-empty-border);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 40%, rgba(255,255,255,0.06), transparent),
+    var(--seat-empty-cushion);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.seat__cushion::before,
+.seat__cushion::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 5px;
+  height: 18px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.22;
+}
+.seat__cushion::before { left: 2px; }
+.seat__cushion::after { right: 2px; }
+
+.seat-number {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text-secondary);
+  transition: color var(--transition);
+  z-index: 1;
+}
+
+.seat-money {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1.1;
+  z-index: 1;
+  letter-spacing: -0.02em;
+}
+.seat-money__paid { color: inherit; opacity: 1; }
+.seat-money__sep { opacity: 0.45; margin: 0 1px; }
+.seat-money__fare { opacity: 0.7; }
+
+.seat-label {
+  font-size: 0.45rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.8;
+  color: inherit;
+  z-index: 1;
+}
+
+.seat__badge--cover,
+.seat__badge--sponsor {
+  background: #2a6fdb;
+  font-size: 0.5rem;
+}
+
+.seat__badge--sponsor {
+  background: var(--accent);
+  color: #0a1210;
+}
+
+/* Modal extras */
+.modal__hint {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.modal__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin: 4px 0 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.modal__check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.pay-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-primary);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  user-select: none;
+}
+[data-theme="light"] .pay-toggle {
+  border-color: rgba(0, 0, 0, 0.08);
+}
+.pay-toggle__label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pay-toggle__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.pay-toggle__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.2s ease;
+}
+[data-theme="light"] .pay-toggle__track {
+  background: rgba(0, 0, 0, 0.12);
+}
+.pay-toggle__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+.pay-toggle__input:checked + .pay-toggle__track {
+  background: var(--accent);
+}
+.pay-toggle__input:checked + .pay-toggle__track::after {
+  transform: translateX(18px);
+}
+[dir="rtl"] .pay-toggle__input:checked + .pay-toggle__track::after {
+  transform: translateX(-18px);
+}
+.pay-toggle__input:focus-visible + .pay-toggle__track {
+  outline: 2px solid rgba(61, 214, 198, 0.55);
+  outline-offset: 2px;
+}
+
+.payment-preview {
+  background: var(--bg-primary);
+  border: var(--glass-border);
+  border-radius: var(--border-radius-sm);
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 4px;
+}
+.payment-preview strong {
+  color: var(--text-primary);
+}
+.payment-preview__warn {
+  color: var(--seat-partial);
+  margin-top: 4px;
+}
+
+/* Seat picker in payment modal */
+.seat-picker {
+  margin: 10px 0 6px;
+}
+.seat-picker__head {
+  margin-bottom: 8px;
+}
+.seat-picker__title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.seat-picker__hint {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.seat-picker__summary {
+  background: var(--accent-dim);
+  border: 1px solid rgba(61, 214, 198, 0.25);
+  border-radius: var(--border-radius-sm);
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+.seat-picker__summary strong {
+  color: var(--accent);
+}
+
+.seat-picker__shell {
+  background: var(--cabin-shell);
+  border: 2px solid var(--cabin-rim);
+  border-radius: 16px;
+  padding: 10px 8px 12px;
+}
+.seat-picker__floor {
+  background: var(--cabin-floor);
+  border-radius: 10px;
+  padding: 8px 6px;
+  direction: ltr;
+}
+
+.seat-picker .seat-row {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.seat-picker .seat-row:last-child {
+  margin-bottom: 0;
+}
+
+.seat--mini {
+  width: 46px;
+}
+.seat--mini .seat__chair {
+  width: 42px;
+  height: 54px;
+}
+.seat--mini .seat__back {
+  width: 36px;
+  height: 12px;
+}
+.seat--mini .seat__cushion {
+  width: 38px;
+  height: 38px;
+}
+.seat--mini .seat-number {
+  font-size: 0.68rem;
+}
+.seat--mini .seat-money {
+  font-size: 0.48rem;
+}
+.seat--mini .seat-label {
+  font-size: 0.4rem;
+}
+.seat-aisle--mini {
+  width: 10px !important;
+  min-height: 40px !important;
+}
+
+.seat--picker {
+  cursor: pointer;
+}
+.seat--picker-disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.seat--picker-static {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.seat--picked .seat__cushion {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 14px var(--accent-glow),
+    0 4px 10px rgba(0, 0, 0, 0.35) !important;
+}
+.seat--picker-payer.seat--picked .seat__cushion {
+  box-shadow:
+    0 0 0 2px #ffd54f,
+    0 0 14px rgba(255, 213, 79, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+.seat-picker__legend {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+.seat-picker__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.seat-picker__legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.seat-picker__legend .dot--picked {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+.seat-picker__legend .dot--payer {
+  background: #ffd54f;
+}
+.seat-picker__legend .dot--paid {
+  background: var(--seat-paid);
+}
+
+.seat-picker__actions {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.seat-picker__actions .btn {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 0.75rem;
+}
+
+.btn--sm {
+  padding: 8px 12px !important;
+  font-size: 0.78rem !important;
+}
+
+.seat-data-list {
+  max-height: 140px;
+  overflow-y: auto;
+  margin: 8px 0 4px;
+  border: var(--glass-border);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-primary);
+}
+.seat-data-list__title {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 700;
+  padding: 8px 10px 4px;
+}
+.seat-data-list__row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+[data-theme="light"] .seat-data-list__row {
+  border-top-color: rgba(0,0,0,0.05);
+}
+.seat-data-list__row.is-active {
+  background: var(--accent-dim);
+}
+.seat-data-list__id {
+  font-weight: 800;
+  color: var(--accent);
+}
+.seat-data-list__state {
+  color: var(--text-secondary);
+}
+.seat-data-list__amt {
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: end;
+  font-size: 0.7rem;
+}
+
+.seat__passenger {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
+
+.seat__passenger::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 8px;
+  border-radius: 50% 50% 40% 40%;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.seat--occupied .seat__passenger,
+.seat--paid .seat__passenger,
+.seat--partial .seat__passenger {
+  opacity: 1;
+  animation: passengerSit 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes passengerSit {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(0.6); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.seat--empty .seat__back {
+  background: var(--seat-empty);
+  border-color: var(--seat-empty-border);
+}
+.seat--empty .seat__cushion {
+  background: var(--seat-empty-cushion);
+  border-color: var(--seat-empty-border);
+  color: var(--seat-empty-border);
+}
+.seat--empty .seat-number,
+.seat--empty .seat-label { color: #c5ced8; }
+
+.seat--empty .seat-number {
+  opacity: 1;
+  font-weight: 800;
+}
+
+.seat--occupied .seat__back {
+  background: var(--seat-occupied);
+  border-color: var(--seat-occupied-border);
+}
+.seat--occupied .seat__cushion {
+  background: var(--seat-occupied-cushion);
+  border-color: var(--seat-occupied-border);
+  color: var(--seat-occupied-border);
+  box-shadow: 0 0 16px rgba(226, 75, 75, 0.35), 0 4px 10px rgba(0,0,0,0.3);
+  animation: unpaidGlow 2.2s ease-in-out infinite;
+}
+.seat--occupied .seat-number,
+.seat--occupied .seat-label { color: #fff; }
+
+.seat--paid .seat__back {
+  background: var(--seat-paid);
+  border-color: var(--seat-paid-border);
+}
+.seat--paid .seat__cushion {
+  background: var(--seat-paid-cushion);
+  border-color: var(--seat-paid-border);
+  color: var(--seat-paid-border);
+  box-shadow: 0 0 14px rgba(47, 173, 106, 0.3), 0 4px 10px rgba(0,0,0,0.3);
+}
+.seat--paid .seat-number,
+.seat--paid .seat-label { color: #fff; }
+
+.seat--partial .seat__back {
+  background: var(--seat-partial);
+  border-color: var(--seat-partial-border);
+}
+.seat--partial .seat__cushion {
+  background: var(--seat-partial-cushion);
+  border-color: var(--seat-partial-border);
+  color: var(--seat-partial-border);
+  box-shadow: 0 0 14px rgba(224, 122, 47, 0.35), 0 4px 10px rgba(0,0,0,0.3);
+}
+.seat--partial .seat-number,
+.seat--partial .seat-label { color: #fff; }
+
+.seat--disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.seat--disabled .seat__back {
+  background: var(--seat-disabled);
+  border-color: var(--seat-disabled-border);
+}
+.seat--disabled .seat__cushion {
+  background: var(--seat-disabled-cushion);
+  border-color: var(--seat-disabled-border);
+  color: var(--seat-disabled-border);
+}
+
+.seat--driver {
+  cursor: default;
+}
+.seat--driver .seat__back {
+  background: var(--seat-driver);
+  border-color: var(--seat-driver-border);
+}
+.seat--driver .seat__cushion {
+  background: var(--seat-driver-cushion);
+  border-color: var(--seat-driver-border);
+  color: var(--seat-driver-border);
+  box-shadow: 0 0 12px rgba(42, 111, 219, 0.3), 0 4px 10px rgba(0,0,0,0.3);
+}
+.seat--driver .seat-number,
+.seat--driver .seat-label { color: #fff; }
+
+.seat--driver .seat__wheel {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  z-index: 3;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.15);
+}
+.seat--driver .seat__wheel::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+.seat--driver .seat__wheel::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 1px;
+}
+
+@keyframes unpaidGlow {
+  0%, 100% { box-shadow: 0 0 10px rgba(226, 75, 75, 0.25), 0 4px 10px rgba(0,0,0,0.3); }
+  50% { box-shadow: 0 0 22px rgba(226, 75, 75, 0.5), 0 4px 10px rgba(0,0,0,0.3); }
+}
+
+.seat--paid .seat__check {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--seat-paid);
+  font-size: 0.55rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  line-height: 1;
+}
+
+.seat__badge {
+  position: absolute;
+  bottom: -2px;
+  inset-inline-end: -2px;
+  background: #ff8a18;
+  color: #fff;
+  font-size: 0.55rem;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  z-index: 4;
+  line-height: 1.2;
+}
+
+.seat:not(.seat--driver):not(.seat--disabled):hover .seat__chair {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.seat.seat--simulating .seat__chair {
+  animation: seatPop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes seatPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ============================================
+   Modal / Dialog
+   ============================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--bg-modal-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+  width: 100%;
+  max-width: 440px;
+  padding: 20px 20px 32px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  max-height: 85dvh;
+  overflow-y: auto;
+  border-top: var(--glass-border);
+}
+.modal--wide {
+  max-width: 480px;
+}
+.modal-overlay.active .modal {
+  transform: translateY(0);
+}
+
+.modal__handle {
+  width: 36px;
+  height: 4px;
+  background: var(--text-muted);
+  border-radius: 4px;
+  margin: 0 auto 16px;
+  opacity: 0.45;
+}
+
+.modal__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.02em;
+}
+
+.modal__info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.9rem;
+}
+[data-theme="light"] .modal__info-row {
+  border-bottom-color: rgba(0,0,0,0.06);
+}
+.modal__info-row span:first-child { color: var(--text-secondary); }
+.modal__info-row span:last-child { font-weight: 700; }
+
+.modal__input-group { margin: 16px 0; }
+.modal__input-group label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.modal__input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: var(--border-radius-sm);
+  border: var(--glass-border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  font-family: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.modal__input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* ============================================
+   Buttons
+   ============================================ */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: var(--border-radius);
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn--primary {
+  background: var(--accent);
+  color: #0a1210;
+}
+.btn--primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 4px 18px var(--accent-glow);
+}
+
+.btn--success { background: var(--seat-paid); color: #fff; }
+.btn--success:hover { background: #38c078; }
+
+.btn--warning { background: var(--seat-partial); color: #fff; }
+.btn--warning:hover { background: #f08a3a; }
+
+.btn--danger { background: var(--seat-occupied); color: #fff; }
+.btn--danger:hover { background: #f05555; }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+[data-theme="light"] .btn--ghost {
+  border-color: rgba(0,0,0,0.1);
+}
+.btn--ghost:hover {
+  background: var(--accent-dim);
+  color: var(--text-primary);
+}
+
+.btn--sim {
+  background: linear-gradient(135deg, #2a6fdb, #3dd6c6);
+  color: #fff;
+}
+.btn--sim:hover {
+  box-shadow: 0 4px 18px rgba(42, 111, 219, 0.35);
+}
+
+/* ============================================
+   Summary / Toast / Confirm / Custom
+   ============================================ */
+.summary-section { margin-top: 12px; }
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+[data-theme="light"] .summary-row {
+  border-bottom-color: rgba(0,0,0,0.06);
+}
+.summary-row__label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+.summary-row__value {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.toast-container {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: var(--glass-border);
+  border-radius: var(--border-radius);
+  padding: 12px 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+  white-space: nowrap;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(-12px) scale(0.95); }
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.confirm-actions .btn { flex: 1; }
+
+/* Layout editor */
+.layout-editor { padding: 8px 0; }
+.layout-editor__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.layout-editor__row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-primary);
+  border: var(--glass-border);
+  border-radius: var(--border-radius-sm);
+}
+.layout-editor__row-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.layout-editor__row-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.layout-editor__btn {
+  width: 34px;
+  height: 34px;
+  border: var(--glass-border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), border-color var(--transition);
+  font-family: inherit;
+}
+.layout-editor__btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.layout-editor__count {
+  min-width: 28px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.layout-editor__del {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(226, 75, 75, 0.15);
+  color: var(--seat-occupied);
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.layout-editor__del:hover {
+  background: var(--seat-occupied);
+  color: #fff;
+}
+.layout-editor__actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* ============================================
+   Responsive — Mobile app shell
+   ============================================ */
+@media (max-width: 599px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    padding-bottom: 0;
+    touch-action: manipulation;
+  }
+
+  #app {
+    height: 100dvh;
+    height: 100svh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .top-bar {
+    position: relative;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      14px
+      10px;
+    background: rgba(18, 22, 28, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+  [data-theme="light"] .top-bar {
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom-color: rgba(0, 0, 0, 0.06);
+  }
+  .top-bar__title {
+    flex: 0 1 auto;
+    font-size: 1.12rem;
+    gap: 7px;
+  }
+  .top-bar__title .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+  }
+  .top-bar__actions {
+    margin-inline-start: auto;
+    gap: 4px;
+  }
+  .top-bar__actions .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--bg-elevated);
+  }
+  .stats-toggle {
+    display: flex !important;
+  }
+  .top-bar__controls {
+    display: none !important;
+  }
+  .date-display {
+    display: none;
+  }
+
+  .app-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding-bottom: 8px;
+  }
+
+  .stats-panel {
+    display: none;
+    padding: 10px 12px 4px;
+  }
+  .stats-panel.is-open {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    animation: statsReveal 0.22s ease;
+  }
+  .stats-panel.is-open .stat-card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .stats-panel.is-open .stat-card__value {
+    font-size: 1.2rem;
+  }
+
+  .vehicle-wrapper {
+    padding: 4px 10px 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .vehicle-cabin {
+    max-width: min(100%, 360px);
+    width: 100%;
+  }
+  .vehicle-shell {
+    padding: 14px 10px 16px;
+    border-width: 2.5px;
+  }
+  .vehicle-windshield {
+    height: 22px;
+    margin-bottom: 10px;
+  }
+  .seat-row {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .bottom-nav {
+    display: block;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 99;
+    padding:
+      8px 12px
+      max(8px, calc(env(safe-area-inset-bottom) * 0.55));
+    background: rgba(18, 22, 28, 0.94);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] .bottom-nav {
+    background: rgba(255, 255, 255, 0.96);
+    border-top-color: rgba(0, 0, 0, 0.07);
+    box-shadow: 0 -8px 24px rgba(20, 40, 60, 0.08);
+  }
+  .bottom-nav__inner {
+    max-width: none;
+    margin: 0;
+  }
+  .bottom-nav::after {
+    content: '';
+    display: block;
+    width: 34%;
+    max-width: 134px;
+    height: 5px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  [data-theme="light"] .bottom-nav::after {
+    background: rgba(0, 0, 0, 0.14);
+  }
+
+  .trip-controls {
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .trip-controls .control-group {
+    flex: 1;
+    min-width: 0;
+  }
+  .trip-controls .control-group--fare {
+    flex: 0 0 70px;
+  }
+  .trip-controls .control-group--settings {
+    flex: 0 0 auto;
+  }
+  .trip-controls .control-group label {
+    font-size: 0.56rem;
+    margin-bottom: 3px;
+    letter-spacing: 0.04em;
+  }
+  .trip-controls .select-styled,
+  .trip-controls .input-styled {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 11px;
+    font-size: 0.92rem;
+    border-radius: 13px;
+    background: var(--bg-elevated);
+    box-shadow: none;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  [data-theme="light"] .trip-controls .select-styled,
+  [data-theme="light"] .trip-controls .input-styled {
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+  .trip-controls .input-styled {
+    font-weight: 700;
+  }
+  .trip-controls .icon-btn--settings {
+    width: 48px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--bg-elevated);
+    box-shadow: none;
+    color: var(--text-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .trip-controls .icon-btn--settings .nav-icon {
+    width: 21px;
+    height: 21px;
+  }
+  .trip-controls .icon-btn--settings:hover,
+  .trip-controls .icon-btn--settings:focus-visible {
+    color: var(--accent);
+    border-color: rgba(61, 214, 198, 0.35);
+    background: var(--accent-dim);
+  }
+  .trip-controls .icon-btn--settings:active {
+    transform: scale(0.94);
+  }
+
+  /* Native-feeling bottom sheets */
+  .modal-overlay {
+    align-items: flex-end;
+  }
+  .modal {
+    max-width: 100%;
+    width: 100%;
+    border-radius: 22px 22px 0 0;
+    padding:
+      12px 18px
+      max(20px, calc(12px + env(safe-area-inset-bottom)));
+    max-height: min(92dvh, 920px);
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.45);
+  }
+  .modal__handle {
+    width: 42px;
+    height: 5px;
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  [data-theme="light"] .modal__handle {
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .modal__title {
+    font-size: 1.15rem;
+  }
+  .modal__actions .btn {
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+  }
+  .modal__input {
+    min-height: 52px;
+    border-radius: 14px;
+    font-size: 1.35rem;
+  }
+
+  .toast-container {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom) + 78px);
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    align-items: stretch;
+  }
+  .toast {
+    text-align: center;
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .seat { width: 50px; }
+  .seat__chair { width: 48px; height: 62px; }
+  .seat__back { width: 42px; height: 14px; }
+  .seat__cushion { width: 46px; height: 42px; }
+  .seat-number { font-size: 0.72rem; }
+  .seat-money { font-size: 0.52rem; }
+  .stat-card__value { font-size: 1.25rem; }
+  .top-bar__title { font-size: 1.05rem; }
+  .vehicle-shell { padding: 14px 10px 18px; }
+  .seat-aisle { width: 14px; }
+}
+
+@media (min-width: 600px) {
+  .bottom-nav {
+    display: none !important;
+  }
+  .stats-toggle {
+    display: none !important;
+  }
+  .top-bar__controls {
+    margin-inline-start: auto;
+    order: 2;
+  }
+  .top-bar__actions {
+    order: 3;
+    margin-inline-start: 0;
+  }
+  .stats-panel { grid-template-columns: repeat(3, 1fr); }
+
+  html,
+  body {
+    overflow: auto;
+    height: auto;
+  }
+  #app {
+    height: auto;
+    display: block;
+  }
+  .app-main {
+    overflow: visible;
+  }
+}
+
+@media (min-width: 900px) {
+  .stats-panel {
+    grid-template-columns: repeat(6, 1fr);
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .vehicle-cabin { max-width: 420px; }
+}
+
+  </style>
+</head>
+<body dir="rtl">
+  <div class="app-bg" aria-hidden="true"></div>
+  <div id="app"></div>
+  <script>
+/* ============================================
+   Microbus Fare Collector — script.js
+   Offline, LocalStorage-backed, RTL-ready
+   ============================================ */
+
+// ─── Vehicle Layouts ─────────────────────────
+const VEHICLE_LAYOUTS = {
+  microbus: {
+    name: 'ميكروباص',
+    nameEn: 'Microbus',
+    defaultFare: 17,
+    rows: [
+      { seats: [{ id: 'D', type: 'driver' }], justify: 'start', label: 'front' },
+      { seats: [{ id: 1 }, { id: 2 }, { id: 3 }], label: 'row1' },
+      { seats: [{ id: 4 }, { id: 5 }, { id: 6 }], label: 'row2' },
+      { seats: [{ id: 7 }, { id: 8 }, { id: 9 }], label: 'row3' },
+      { seats: [{ id: 10 }, { id: 11 }, { id: 12 }], label: 'row4' },
+    ],
+  },
+  taxi: {
+    name: 'تاكسي',
+    nameEn: 'Taxi',
+    defaultFare: 30,
+    rows: [
+      { seats: [{ id: 'D', type: 'driver' }, { id: 1 }], justify: 'space-between', label: 'front' },
+      { seats: [{ id: 2 }, { id: 3 }, { id: 4 }], label: 'back' },
+    ],
+  },
+  bus: {
+    name: 'أتوبيس',
+    nameEn: 'Bus',
+    defaultFare: 10,
+    rows: [
+      { seats: [{ id: 'D', type: 'driver' }, { id: 1 }, null, { id: 2 }, { id: 3 }], justify: 'center', label: 'row1' },
+      { seats: [{ id: 4 }, { id: 5 }, null, { id: 6 }, { id: 7 }], justify: 'center', label: 'row2' },
+      { seats: [{ id: 8 }, { id: 9 }, null, { id: 10 }, { id: 11 }], justify: 'center', label: 'row3' },
+      { seats: [{ id: 12 }, { id: 13 }, null, { id: 14 }, { id: 15 }], justify: 'center', label: 'row4' },
+      { seats: [{ id: 16 }, { id: 17 }, null, { id: 18 }, { id: 19 }], justify: 'center', label: 'row5' },
+      { seats: [{ id: 20 }, { id: 21 }, { id: 22 }, { id: 23 }, { id: 24 }], justify: 'center', label: 'back' },
+    ],
+  },
+  custom: {
+    name: 'مخصص',
+    nameEn: 'Custom',
+    defaultFare: 15,
+    rows: [
+      { seats: [{ id: 'D', type: 'driver' }], justify: 'start', label: 'front' },
+      { seats: [{ id: 1 }, { id: 2 }, { id: 3 }], label: 'row1' },
+      { seats: [{ id: 4 }, { id: 5 }, { id: 6 }], label: 'row2' },
+    ],
+  },
+};
+
+// ─── StorageManager ──────────────────────────
+class StorageManager {
+  static KEY = 'lemly_fare_collector_v2';
+
+  static save(data) {
+    try {
+      localStorage.setItem(StorageManager.KEY, JSON.stringify(data));
+    } catch (e) {
+      console.warn('Storage save failed', e);
+    }
+  }
+
+  static load() {
+    try {
+      const raw = localStorage.getItem(StorageManager.KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static clear() {
+    localStorage.removeItem(StorageManager.KEY);
+  }
+}
+
+// ─── SeatManager ─────────────────────────────
+class SeatManager {
+  /**
+   * @param {Array} rows – layout rows
+   * @param {number} fare – fare per seat
+   */
+  constructor(rows, fare) {
+    this.fare = fare;
+    // id => { state, paid, remaining, coveredBy, paidFor }
+    this.seats = {};
+    this._initSeats(rows);
+  }
+
+  _initSeats(rows) {
+    rows.forEach(row => {
+      row.seats.forEach(s => {
+        if (!s || s.type === 'driver') return;
+        this.seats[s.id] = {
+          state: 'occupied',
+          paid: 0,
+          remaining: this.fare,
+          coveredBy: null,
+          paidFor: [],
+        };
+      });
+    });
+  }
+
+  getSeat(id) {
+    return this.seats[id];
+  }
+
+  _syncSeatState(s) {
+    if (s.state === 'empty' || s.state === 'disabled') return;
+    s.remaining = Math.max(0, this.fare - s.paid);
+    if (s.paid <= 0) {
+      s.state = 'occupied';
+      s.coveredBy = null;
+    } else if (s.remaining > 0) {
+      s.state = 'partial';
+    } else {
+      s.state = 'paid';
+    }
+  }
+
+  _applyToSeat(id, amount, payerId) {
+    const s = this.seats[id];
+    if (!s || amount <= 0 || s.state === 'empty' || s.state === 'disabled') return 0;
+    const need = Math.max(0, this.fare - s.paid);
+    if (need <= 0) return 0;
+    const used = Math.min(amount, need);
+    s.paid += used;
+    if (payerId != null && String(payerId) !== String(id) && used > 0) {
+      s.coveredBy = payerId;
+      const payer = this.seats[payerId];
+      if (payer) {
+        if (!Array.isArray(payer.paidFor)) payer.paidFor = [];
+        if (!payer.paidFor.includes(id) && !payer.paidFor.includes(Number(id))) {
+          payer.paidFor.push(id);
+        }
+      }
+    }
+    this._syncSeatState(s);
+    return used;
+  }
+
+  occupy(id) {
+    const s = this.seats[id];
+    if (s) {
+      s.state = 'occupied';
+      s.paid = 0;
+      s.remaining = this.fare;
+      s.coveredBy = null;
+      s.paidFor = [];
+    }
+  }
+
+  payFull(id) {
+    return this.collectPayment(id, this.fare, false);
+  }
+
+  /**
+   * Collect money from a passenger at seat `payerId`.
+   * @param {number|string} payerId
+   * @param {number} amount
+   * @param {boolean|{ coverOthers?: boolean, selectedSeats?: Array<number|string> }} options
+   * @returns {{ received, applied, covered, change, breakdown }}
+   */
+  collectPayment(payerId, amount, options = false) {
+    amount = Math.floor(Number(amount) || 0);
+    let coverOthers = false;
+    let selectedSeats = null;
+
+    if (typeof options === 'boolean') {
+      coverOthers = options;
+    } else if (options && typeof options === 'object') {
+      coverOthers = !!options.coverOthers;
+      selectedSeats = options.selectedSeats || null;
+    }
+
+    const result = {
+      received: amount,
+      applied: 0,
+      covered: [],
+      change: 0,
+      breakdown: [],
+    };
+    if (amount <= 0 || !this.seats[payerId]) return result;
+
+    let left = amount;
+
+    const usedSelf = this._applyToSeat(payerId, left, payerId);
+    left -= usedSelf;
+    result.applied += usedSelf;
+    if (usedSelf > 0) {
+      result.breakdown.push({ seat: payerId, amount: usedSelf, self: true });
+    }
+
+    if (left > 0) {
+      let targets = [];
+      if (Array.isArray(selectedSeats) && selectedSeats.length) {
+        targets = selectedSeats
+          .filter(sid => String(sid) !== String(payerId))
+          .sort((a, b) => Number(a) - Number(b));
+      } else if (coverOthers) {
+        targets = Object.keys(this.seats)
+          .filter(sid => String(sid) !== String(payerId))
+          .filter(sid => {
+            const s = this.seats[sid];
+            return s.state === 'occupied' || s.state === 'partial';
+          })
+          .sort((a, b) => Number(a) - Number(b));
+      }
+
+      for (const oid of targets) {
+        if (left <= 0) break;
+        const s = this.seats[oid];
+        if (!s || (s.state !== 'occupied' && s.state !== 'partial')) continue;
+        const used = this._applyToSeat(oid, left, payerId);
+        if (used > 0) {
+          left -= used;
+          result.applied += used;
+          result.covered.push(oid);
+          result.breakdown.push({ seat: oid, amount: used, self: false });
+        }
+      }
+    }
+
+    result.change = left;
+    return result;
+  }
+
+  /** Dry-run payment split without mutating seats */
+  previewPayment(payerId, amount, selectedSeats = []) {
+    amount = Math.floor(Number(amount) || 0);
+    const payer = this.seats[payerId];
+    const selfNeed = payer ? payer.remaining : 0;
+    let left = amount;
+    let toSelf = Math.min(left, selfNeed);
+    left -= toSelf;
+
+    const breakdown = [{ seat: payerId, amount: toSelf, self: true }];
+    const covered = [];
+
+    const targets = (selectedSeats || [])
+      .filter(sid => String(sid) !== String(payerId))
+      .sort((a, b) => Number(a) - Number(b));
+
+    for (const oid of targets) {
+      const s = this.seats[oid];
+      if (!s || left <= 0) continue;
+      if (s.state !== 'occupied' && s.state !== 'partial') continue;
+      const use = Math.min(left, s.remaining);
+      if (use > 0) {
+        left -= use;
+        covered.push(oid);
+        breakdown.push({ seat: oid, amount: use, self: false });
+      }
+    }
+
+    const coverAmt = breakdown.filter(b => !b.self).reduce((n, b) => n + b.amount, 0);
+    return { toSelf, covered, coverAmt, change: left, breakdown };
+  }
+
+  getSelectedDue(selectedSeats) {
+    return (selectedSeats || []).reduce((sum, sid) => {
+      const s = this.seats[sid];
+      if (!s || (s.state !== 'occupied' && s.state !== 'partial')) return sum;
+      return sum + s.remaining;
+    }, 0);
+  }
+
+  payPartial(id, amount) {
+    return this.collectPayment(id, amount, false);
+  }
+
+  markEmpty(id) {
+    const s = this.seats[id];
+    if (s) {
+      // Clear coverage links to this seat
+      Object.values(this.seats).forEach(other => {
+        if (Array.isArray(other.paidFor)) {
+          other.paidFor = other.paidFor.filter(x => String(x) !== String(id));
+        }
+        if (String(other.coveredBy) === String(id)) other.coveredBy = null;
+      });
+      s.state = 'empty';
+      s.paid = 0;
+      s.remaining = this.fare;
+      s.coveredBy = null;
+      s.paidFor = [];
+    }
+  }
+
+  disable(id) {
+    const s = this.seats[id];
+    if (s) s.state = 'disabled';
+  }
+
+  getUnpaidTotal() {
+    return Object.values(this.seats).reduce((sum, s) => {
+      if (s.state === 'occupied' || s.state === 'partial') return sum + s.remaining;
+      return sum;
+    }, 0);
+  }
+
+  getStats() {
+    const ids = Object.keys(this.seats);
+    const total = ids.length;
+    let occupied = 0, paid = 0, partial = 0, collected = 0, remaining = 0;
+    ids.forEach(id => {
+      const s = this.seats[id];
+      if (s.state === 'occupied') { occupied++; remaining += s.remaining; collected += s.paid; }
+      else if (s.state === 'paid') { paid++; collected += s.paid; }
+      else if (s.state === 'partial') { partial++; collected += s.paid; remaining += s.remaining; }
+    });
+    const activePassengers = occupied + paid + partial;
+    const expected = activePassengers * this.fare;
+    const pct = expected > 0 ? Math.round((collected / expected) * 100) : 0;
+    return { total, occupied, paid, partial, activePassengers, collected, remaining, expected, pct };
+  }
+
+  updateFare(newFare) {
+    this.fare = newFare;
+    Object.values(this.seats).forEach(s => {
+      if (s.state === 'empty' || s.state === 'disabled') {
+        s.remaining = newFare;
+        return;
+      }
+      s.paid = Math.min(s.paid, newFare);
+      this._syncSeatState(s);
+    });
+  }
+
+  serialize() {
+    return { fare: this.fare, seats: JSON.parse(JSON.stringify(this.seats)) };
+  }
+
+  restore(data) {
+    this.fare = data.fare;
+    this.seats = data.seats;
+    Object.values(this.seats).forEach(s => {
+      if (s.paidFor == null) s.paidFor = [];
+      if (s.coveredBy === undefined) s.coveredBy = null;
+      this._syncSeatState(s);
+    });
+  }
+}
+
+// ─── TripManager ─────────────────────────────
+class TripManager {
+  constructor() {
+    this.vehicleType = 'microbus';
+    this.startTime = Date.now();
+    this.seatManager = null;
+    this.lastPayment = null;
+    this.totalChange = 0;      // change already handed back
+    this.totalReceived = 0;
+    this.pendingChanges = {};  // seatId => change still owed to passenger
+  }
+
+  start(vehicleType, fare) {
+    this.vehicleType = vehicleType;
+    this.startTime = Date.now();
+    const layout = VEHICLE_LAYOUTS[vehicleType];
+    this.seatManager = new SeatManager(layout.rows, fare ?? layout.defaultFare);
+    this.lastPayment = null;
+    this.totalChange = 0;
+    this.totalReceived = 0;
+    this.pendingChanges = {};
+  }
+
+  getTotalPendingChange() {
+    return Object.values(this.pendingChanges).reduce((n, v) => n + v, 0);
+  }
+
+  getPendingChangeForSeat(seatId) {
+    return this.pendingChanges[String(seatId)] || 0;
+  }
+
+  recordPayment(payerId, result) {
+    this.lastPayment = {
+      payerId,
+      received: result.received,
+      applied: result.applied,
+      changeDue: result.change,
+      changeGiven: 0,
+      covered: [...result.covered],
+      breakdown: result.breakdown ? JSON.parse(JSON.stringify(result.breakdown)) : [],
+      time: Date.now(),
+    };
+    this.totalReceived += result.received;
+    if (result.change > 0) {
+      const key = String(payerId);
+      this.pendingChanges[key] = (this.pendingChanges[key] || 0) + result.change;
+    }
+  }
+
+  giveChange(amount, payerId) {
+    amount = Math.floor(Number(amount) || 0);
+    const key = payerId != null ? String(payerId) : null;
+    const due = key ? (this.pendingChanges[key] || 0) : this.getTotalPendingChange();
+    if (amount <= 0 || due <= 0) {
+      return { given: 0, remaining: due };
+    }
+
+    let given = 0;
+    if (key && this.pendingChanges[key]) {
+      given = Math.min(amount, this.pendingChanges[key]);
+      this.pendingChanges[key] -= given;
+      if (this.pendingChanges[key] <= 0) delete this.pendingChanges[key];
+    } else if (!key) {
+      let left = amount;
+      Object.keys(this.pendingChanges).sort((a, b) => Number(a) - Number(b)).forEach(sid => {
+        if (left <= 0) return;
+        const use = Math.min(left, this.pendingChanges[sid]);
+        this.pendingChanges[sid] -= use;
+        if (this.pendingChanges[sid] <= 0) delete this.pendingChanges[sid];
+        left -= use;
+        given += use;
+      });
+    }
+
+    this.totalChange += given;
+    if (this.lastPayment) {
+      this.lastPayment.changeGiven = (this.lastPayment.changeGiven || 0) + given;
+    }
+    const remaining = key ? (this.pendingChanges[key] || 0) : this.getTotalPendingChange();
+    return { given, remaining };
+  }
+
+  getPaymentLinks() {
+    const links = [];
+    const sm = this.seatManager;
+    if (!sm) return links;
+    Object.entries(sm.seats).forEach(([id, s]) => {
+      if (!Array.isArray(s.paidFor)) return;
+      s.paidFor.forEach(target => {
+        links.push({ from: id, to: target });
+      });
+    });
+    return links;
+  }
+
+  getDuration() {
+    const diff = Date.now() - this.startTime;
+    const mins = Math.floor(diff / 60000);
+    const hrs = Math.floor(mins / 60);
+    const m = mins % 60;
+    return hrs > 0 ? `${hrs} س ${m} د` : `${m} د`;
+  }
+
+  serialize() {
+    return {
+      vehicleType: this.vehicleType,
+      startTime: this.startTime,
+      seatData: this.seatManager.serialize(),
+      lastPayment: this.lastPayment,
+      totalChange: this.totalChange,
+      totalReceived: this.totalReceived,
+      pendingChanges: this.pendingChanges,
+    };
+  }
+
+  restore(data) {
+    this.vehicleType = data.vehicleType;
+    this.startTime = data.startTime;
+    const layout = VEHICLE_LAYOUTS[data.vehicleType];
+    this.seatManager = new SeatManager(layout.rows, data.seatData.fare);
+    this.seatManager.restore(data.seatData);
+    this.lastPayment = data.lastPayment || null;
+    this.totalChange = data.totalChange || 0;
+    this.totalReceived = data.totalReceived || 0;
+    if (data.pendingChanges) {
+      this.pendingChanges = data.pendingChanges;
+    } else if (data.pendingChange > 0 && data.pendingChangePayer != null) {
+      this.pendingChanges = { [String(data.pendingChangePayer)]: data.pendingChange };
+    } else {
+      this.pendingChanges = {};
+    }
+  }
+}
+
+// ─── UI Controller ───────────────────────────
+class UI {
+  constructor() {
+    this.trip = new TripManager();
+    this.theme = 'dark';
+    this.layoutOverrides = {};
+    this._simRunning = false;
+    this.statsOpen = false;
+    this._controlsEl = null;
+    this._init();
+  }
+
+  _init() {
+    const saved = StorageManager.load();
+    if (saved) {
+      this.theme = saved.theme || 'dark';
+      this.layoutOverrides = saved.layoutOverrides || {};
+      if (saved.customLayout && !this.layoutOverrides.custom) {
+        this.layoutOverrides.custom = saved.customLayout;
+      }
+      Object.keys(this.layoutOverrides).forEach(type => {
+        VEHICLE_LAYOUTS[type] = this.layoutOverrides[type];
+      });
+      this.trip.restore(saved.trip);
+    } else {
+      this.trip.start('microbus');
+    }
+
+    this._applyTheme();
+    this._render();
+    this._bindGlobalEvents();
+    this._startClock();
+  }
+
+  _isLayoutEditable(type) {
+    return type !== 'bus';
+  }
+
+  _extractRowCounts(layout) {
+    return layout.rows.map((row, i) => ({
+      label: i === 0 ? 'Front' : `Row ${i}`,
+      hasDriver: row.seats.some(s => s && s.type === 'driver'),
+      count: row.seats.filter(s => s && s.type !== 'driver').length,
+    }));
+  }
+
+  _buildRowsFromCounts(rowCounts) {
+    const rows = [];
+    let seatId = 1;
+    rowCounts.forEach((rc, i) => {
+      if (rc.hasDriver && rc.count === 0) {
+        rows.push({
+          seats: [{ id: 'D', type: 'driver' }],
+          justify: 'start',
+          label: 'front',
+        });
+      } else if (rc.hasDriver) {
+        const seats = [{ id: 'D', type: 'driver' }];
+        for (let j = 0; j < rc.count; j++) seats.push({ id: seatId++ });
+        rows.push({
+          seats,
+          justify: 'space-between',
+          label: 'front',
+        });
+      } else {
+        const seats = [];
+        for (let j = 0; j < rc.count; j++) seats.push({ id: seatId++ });
+        rows.push({ seats, label: `row${i + 1}` });
+      }
+    });
+    return rows;
+  }
+
+  _applyLayout(vehicleType, rowCounts) {
+    const base = VEHICLE_LAYOUTS[vehicleType];
+    const rows = this._buildRowsFromCounts(rowCounts);
+    const layout = { ...base, rows };
+    VEHICLE_LAYOUTS[vehicleType] = layout;
+    this.layoutOverrides[vehicleType] = layout;
+    const fare = parseInt(document.getElementById('fareInput')?.value) || base.defaultFare;
+    this.trip.start(vehicleType, fare);
+    this._render();
+    this._persist();
+  }
+
+  // ── Theme ──
+  _applyTheme() {
+    document.documentElement.setAttribute('data-theme', this.theme);
+    const color = this.theme === 'dark' ? '#12161c' : '#e8edf2';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+      m.setAttribute('content', color);
+    });
+  }
+
+  _toggleTheme() {
+    this.theme = this.theme === 'dark' ? 'light' : 'dark';
+    this._applyTheme();
+    this._updateThemeIcon();
+    this._persist();
+  }
+
+  _iconSvg(name) {
+    const base =
+      'class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    const icons = {
+      layout:
+        `<svg ${base}>` +
+          '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect>' +
+          '<rect x="14" y="3" width="7" height="7" rx="1.5"></rect>' +
+          '<rect x="3" y="14" width="7" height="7" rx="1.5"></rect>' +
+          '<rect x="14" y="14" width="7" height="7" rx="1.5"></rect>' +
+        '</svg>',
+      sun:
+        `<svg ${base}>` +
+          '<circle cx="12" cy="12" r="4"></circle>' +
+          '<path d="M12 2v2"></path><path d="M12 20v2"></path>' +
+          '<path d="M4.93 4.93l1.41 1.41"></path><path d="M17.66 17.66l1.41 1.41"></path>' +
+          '<path d="M2 12h2"></path><path d="M20 12h2"></path>' +
+          '<path d="M4.93 19.07l1.41-1.41"></path><path d="M17.66 6.34l1.41-1.41"></path>' +
+        '</svg>',
+      moon:
+        `<svg ${base}><path d="M21 14.5A9 9 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"></path></svg>`,
+      reset:
+        `<svg ${base}>` +
+          '<path d="M3 12a9 9 0 1 0 3-6.7"></path>' +
+          '<path d="M3 3v6h6"></path>' +
+        '</svg>',
+      stats:
+        `<svg ${base}>` +
+          '<rect x="4" y="13" width="4" height="7" rx="1"></rect>' +
+          '<rect x="10" y="8" width="4" height="12" rx="1"></rect>' +
+          '<rect x="16" y="4" width="4" height="16" rx="1"></rect>' +
+        '</svg>',
+    };
+    return icons[name] || '';
+  }
+
+  _updateThemeIcon(btn) {
+    const el = btn || document.getElementById('themeToggle');
+    if (el) el.innerHTML = this._iconSvg(this.theme === 'dark' ? 'sun' : 'moon');
+  }
+
+  // ── Render ──
+  _render() {
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    this._controlsEl = this._buildTripControls();
+    app.appendChild(this._buildTopBar());
+
+    const main = this._el('main', 'app-main');
+    main.appendChild(this._buildStats());
+    main.appendChild(this._buildVehicle());
+    app.appendChild(main);
+
+    app.appendChild(this._buildBottomNav());
+    this._mountControls();
+    this._syncStatsPanelVisibility();
+    this._updateStats();
+    this._updateSeatTags();
+    this._updateChangeIcons();
+    requestAnimationFrame(() => this._drawPaymentLinks());
+  }
+
+  _isMobile() {
+    return window.matchMedia('(max-width: 599px)').matches;
+  }
+
+  _mountControls() {
+    const slot = this._isMobile()
+      ? document.getElementById('bottomNavSlot')
+      : document.getElementById('topBarControlsSlot');
+    if (slot && this._controlsEl) slot.appendChild(this._controlsEl);
+  }
+
+  _syncStatsPanelVisibility() {
+    const panel = document.getElementById('statsPanel');
+    const btn = document.getElementById('statsToggle');
+    if (!panel) return;
+
+    if (this._isMobile()) {
+      panel.classList.toggle('is-open', this.statsOpen);
+      if (btn) {
+        btn.hidden = false;
+        btn.classList.toggle('is-active', this.statsOpen);
+        btn.setAttribute('aria-expanded', String(this.statsOpen));
+        btn.title = this.statsOpen ? 'إخفاء الإحصائيات' : 'عرض الإحصائيات';
+      }
+    } else {
+      panel.classList.remove('is-open');
+      if (btn) {
+        btn.hidden = true;
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+      this.statsOpen = false;
+    }
+  }
+
+  _toggleStatsPanel() {
+    if (!this._isMobile()) return;
+    this.statsOpen = !this.statsOpen;
+    this._syncStatsPanelVisibility();
+  }
+
+  // ── Top Bar ──
+  _buildTopBar() {
+    const bar = this._el('header', 'top-bar');
+
+    const title = this._el('div', 'top-bar__title');
+    title.innerHTML = '<span class="brand-mark">ل</span><span class="brand-name">لملي</span>';
+
+    const headerActions = this._el('div', 'top-bar__actions');
+
+    const statsToggle = this._el('button', 'icon-btn stats-toggle');
+    statsToggle.id = 'statsToggle';
+    statsToggle.type = 'button';
+    statsToggle.hidden = true;
+    statsToggle.title = 'عرض الإحصائيات';
+    statsToggle.setAttribute('aria-label', 'عرض الإحصائيات');
+    statsToggle.setAttribute('aria-expanded', 'false');
+    statsToggle.innerHTML = this._iconSvg('stats');
+    statsToggle.addEventListener('click', () => this._toggleStatsPanel());
+
+    const themeBtn = this._el('button', 'icon-btn');
+    themeBtn.id = 'themeToggle';
+    themeBtn.type = 'button';
+    themeBtn.innerHTML = this._iconSvg(this.theme === 'dark' ? 'sun' : 'moon');
+    themeBtn.title = 'تبديل المظهر';
+    themeBtn.setAttribute('aria-label', 'تبديل المظهر');
+    themeBtn.addEventListener('click', () => this._toggleTheme());
+
+    const resetBtn = this._el('button', 'icon-btn icon-btn--reset');
+    resetBtn.type = 'button';
+    resetBtn.innerHTML = this._iconSvg('reset');
+    resetBtn.title = 'إعادة تعيين الرحلة';
+    resetBtn.setAttribute('aria-label', 'إعادة تعيين الرحلة');
+    resetBtn.addEventListener('click', () => this._confirmReset());
+
+    headerActions.append(statsToggle, themeBtn, resetBtn);
+
+    const controlsSlot = this._el('div', 'top-bar__controls');
+    controlsSlot.id = 'topBarControlsSlot';
+
+    const dateRow = this._el('div', 'date-display');
+    dateRow.id = 'dateDisplay';
+    dateRow.textContent = this._formatDate();
+
+    bar.append(title, headerActions, controlsSlot, dateRow);
+    return bar;
+  }
+
+  _buildTripControls() {
+    const controls = this._el('div', 'trip-controls');
+
+    const vGroup = this._el('div', 'control-group');
+    const vLabel = this._el('label');
+    vLabel.setAttribute('for', 'vehicleSelect');
+    vLabel.textContent = 'المركبة';
+    const vSelect = this._el('select', 'select-styled');
+    vSelect.id = 'vehicleSelect';
+    Object.keys(VEHICLE_LAYOUTS).forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = VEHICLE_LAYOUTS[k].name;
+      if (k === this.trip.vehicleType) opt.selected = true;
+      vSelect.appendChild(opt);
+    });
+    vSelect.addEventListener('change', () => this._changeVehicle(vSelect.value));
+    vGroup.append(vLabel, vSelect);
+
+    const fGroup = this._el('div', 'control-group control-group--fare');
+    const fLabel = this._el('label');
+    fLabel.setAttribute('for', 'fareInput');
+    fLabel.textContent = 'الأجرة';
+    const fInput = this._el('input', 'input-styled');
+    fInput.id = 'fareInput';
+    fInput.type = 'number';
+    fInput.min = '1';
+    fInput.value = this.trip.seatManager.fare;
+    fInput.addEventListener('change', () => {
+      const v = parseInt(fInput.value) || 1;
+      fInput.value = v;
+      this.trip.seatManager.updateFare(v);
+      this._updateStats();
+      this._refreshSeats();
+      this._persist();
+    });
+    fGroup.append(fLabel, fInput);
+
+    const sGroup = this._el('div', 'control-group control-group--settings');
+    const sLabel = this._el('label');
+    sLabel.setAttribute('for', 'layoutSettingsBtn');
+    sLabel.textContent = 'الإعدادات';
+    const layoutBtn = this._el('button', 'icon-btn icon-btn--settings');
+    layoutBtn.id = 'layoutSettingsBtn';
+    layoutBtn.type = 'button';
+    layoutBtn.innerHTML = this._iconSvg('layout');
+    layoutBtn.title = 'تعديل تخطيط المقاعد';
+    layoutBtn.setAttribute('aria-label', 'الإعدادات');
+    layoutBtn.addEventListener('click', () => this._showLayoutEditor());
+    sGroup.append(sLabel, layoutBtn);
+
+    controls.append(vGroup, fGroup, sGroup);
+    return controls;
+  }
+
+  _buildBottomNav() {
+    const nav = this._el('nav', 'bottom-nav');
+    nav.id = 'bottomNav';
+    nav.setAttribute('aria-label', 'إعدادات الرحلة');
+    const inner = this._el('div', 'bottom-nav__inner');
+    inner.id = 'bottomNavSlot';
+    nav.appendChild(inner);
+    return nav;
+  }
+
+  // ── Statistics ──
+  _buildStats() {
+    const panel = this._el('section', 'stats-panel');
+    panel.id = 'statsPanel';
+
+    const cards = [
+      { id: 'statTotal', label: 'إجمالي المقاعد', cls: '' },
+      { id: 'statOccupied', label: 'مشغول', cls: 'red' },
+      { id: 'statPaid', label: 'مدفوع', cls: 'green' },
+      { id: 'statCollected', label: 'المحصّل', cls: 'accent' },
+      { id: 'statRemaining', label: 'المتبقي', cls: 'orange' },
+      { id: 'statPct', label: 'التقدم', cls: 'accent', hasProgress: true },
+    ];
+
+    cards.forEach(c => {
+      const card = this._el('div', 'stat-card');
+      const label = this._el('div', 'stat-card__label');
+      label.textContent = c.label;
+      const value = this._el('div', `stat-card__value ${c.cls}`);
+      value.id = c.id;
+      value.textContent = '0';
+      card.append(label, value);
+      if (c.hasProgress) {
+        const pb = this._el('div', 'progress-bar');
+        const fill = this._el('div', 'progress-bar__fill');
+        fill.id = 'progressFill';
+        pb.appendChild(fill);
+        card.appendChild(pb);
+      }
+      panel.appendChild(card);
+    });
+
+    return panel;
+  }
+
+  _updateStats() {
+    const stats = this.trip.seatManager.getStats();
+    this._setText('statTotal', stats.total);
+    this._setText('statOccupied', stats.occupied + stats.partial);
+    this._setText('statPaid', stats.paid);
+    this._setText('statCollected', stats.collected + ' ج.م');
+    this._setText('statRemaining', stats.remaining + ' ج.م');
+    this._setText('statPct', stats.pct + '%');
+    const fill = document.getElementById('progressFill');
+    if (fill) fill.style.width = stats.pct + '%';
+    requestAnimationFrame(() => this._drawPaymentLinks());
+  }
+
+  // ── Vehicle cabin simulation ──
+  _buildVehicle() {
+    const wrapper = this._el('section', 'vehicle-wrapper');
+    const cabin = this._el('div', 'vehicle-cabin');
+    cabin.id = 'vehicleBody';
+
+    const layout = VEHICLE_LAYOUTS[this.trip.vehicleType];
+
+    const shellClass = this.trip.vehicleType === 'taxi'
+      ? 'vehicle-shell vehicle-shell--taxi'
+      : this.trip.vehicleType === 'bus'
+        ? 'vehicle-shell vehicle-shell--bus'
+        : 'vehicle-shell';
+    const shell = this._el('div', shellClass);
+    shell.appendChild(this._el('div', 'vehicle-nose'));
+    shell.appendChild(this._el('div', 'vehicle-windshield'));
+
+    const floor = this._el('div', 'vehicle-floor');
+    floor.id = 'vehicleFloor';
+
+    const linkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    linkSvg.id = 'paymentLinksSvg';
+    linkSvg.classList.add('payment-links');
+    linkSvg.setAttribute('aria-hidden', 'true');
+    floor.appendChild(linkSvg);
+
+    layout.rows.forEach(row => {
+      const rowEl = this._el(
+        'div',
+        'seat-row' +
+          (row.justify === 'space-between' ? ' seat-row--front' : '') +
+          (row.justify === 'start' ? ' seat-row--driver' : '')
+      );
+      row.seats.forEach(s => {
+        if (s === null) {
+          rowEl.appendChild(this._el('div', 'seat-aisle'));
+          return;
+        }
+
+        if (s.type === 'driver') {
+          const btn = this._el('button', 'seat');
+          btn.dataset.seatId = s.id;
+          btn.type = 'button';
+          btn.classList.add('seat--driver');
+          btn.innerHTML =
+            '<div class="seat__chair">' +
+              '<div class="seat__back"></div>' +
+              '<span class="seat__wheel" aria-hidden="true"></span>' +
+              '<div class="seat__cushion">' +
+                '<span class="seat-label">سائق</span>' +
+              '</div>' +
+            '</div>';
+          btn.setAttribute('aria-label', 'مقعد السائق');
+          rowEl.appendChild(btn);
+          return;
+        }
+
+        const wrap = this._el('div', 'seat-wrap');
+        wrap.dataset.seatWrapId = s.id;
+
+        const btn = this._el('button', 'seat');
+        btn.dataset.seatId = s.id;
+        btn.type = 'button';
+
+        const seatData = this.trip.seatManager.getSeat(s.id);
+        this._applySeatState(btn, seatData, s.id);
+        btn.addEventListener('click', () => this._onSeatTap(s.id));
+
+        const changeBtn = this._el('button', 'seat-change-btn');
+        changeBtn.type = 'button';
+        changeBtn.dataset.seatChangeId = s.id;
+        changeBtn.title = 'تسليم الباقي للراكب';
+        changeBtn.hidden = true;
+        changeBtn.innerHTML =
+          '<span class="seat-change-btn__icon" aria-hidden="true">↩</span>' +
+          '<span class="seat-change-btn__amt"></span>';
+        changeBtn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          this._showGiveChangeModal(s.id);
+        });
+
+        const tag = this._el('div', 'seat-tag');
+        tag.dataset.seatTagId = s.id;
+
+        wrap.append(btn, changeBtn, tag);
+        rowEl.appendChild(wrap);
+      });
+      floor.appendChild(rowEl);
+    });
+
+    shell.appendChild(floor);
+    cabin.appendChild(shell);
+    wrapper.appendChild(cabin);
+    return wrapper;
+  }
+
+  _applySeatState(btn, seatData, id) {
+    const wasSimulating = btn.classList.contains('seat--simulating');
+    btn.className = 'seat';
+    if (wasSimulating) btn.classList.add('seat--simulating');
+
+    const state = seatData ? seatData.state : 'empty';
+    const fare = this.trip.seatManager.fare;
+    btn.classList.add(`seat--${state}`);
+
+    let label = '';
+    switch (state) {
+      case 'empty': label = 'فارغ'; break;
+      case 'occupied': label = 'غير مدفوع'; break;
+      case 'paid': label = 'مدفوع'; break;
+      case 'partial': label = 'جزئي'; break;
+      case 'disabled': label = 'معطّل'; break;
+    }
+
+    const paid = seatData ? seatData.paid : 0;
+    const rem = seatData ? seatData.remaining : fare;
+    const coveredBy = seatData && seatData.coveredBy != null ? seatData.coveredBy : null;
+    const paidFor = seatData && Array.isArray(seatData.paidFor) ? seatData.paidFor : [];
+
+    let aria = `مقعد ${id}، ${this._stateLabel(state)}، دفع ${paid} من ${fare}`;
+    if (coveredBy != null) aria += `، مدفوع من مقعد ${coveredBy}`;
+    if (paidFor.length) aria += `، دفع عن مقاعد ${paidFor.join('، ')}`;
+    btn.setAttribute('aria-label', aria);
+
+    const showPassenger = state === 'occupied' || state === 'paid' || state === 'partial';
+    const checkHtml = state === 'paid' ? '<span class="seat__check">✓</span>' : '';
+
+    let linkBadge = '';
+    if (coveredBy != null) {
+      linkBadge = `<span class="seat__link-dot seat__link-dot--from">←${coveredBy}</span>`;
+    } else if (paidFor.length > 0) {
+      linkBadge = `<span class="seat__link-dot seat__link-dot--to">→${paidFor.length}</span>`;
+    }
+
+    btn.innerHTML =
+      `<div class="seat__chair">` +
+        `<div class="seat__back"></div>` +
+        `<div class="seat__cushion">` +
+          (showPassenger ? '<span class="seat__passenger" aria-hidden="true"></span>' : '') +
+          `<span class="seat-number">${id}</span>` +
+          `<span class="seat-label">${label}</span>` +
+          checkHtml +
+          linkBadge +
+        `</div>` +
+      `</div>`;
+  }
+
+  _updateChangeIcons() {
+    document.querySelectorAll('.seat-change-btn[data-seat-change-id]').forEach(btn => {
+      const id = btn.dataset.seatChangeId;
+      const due = this.trip.getPendingChangeForSeat(id);
+      const wrap = btn.closest('.seat-wrap');
+      if (due > 0) {
+        btn.hidden = false;
+        const amtEl = btn.querySelector('.seat-change-btn__amt');
+        if (amtEl) amtEl.textContent = due;
+        btn.title = `تسليم باقي ${due} ج.م`;
+        btn.setAttribute('aria-label', `مقعد ${id}: باقي ${due} ج.م — اضغط لتأكيد التسليم`);
+        if (wrap) wrap.classList.add('seat-wrap--change-due');
+      } else {
+        btn.hidden = true;
+        if (wrap) wrap.classList.remove('seat-wrap--change-due');
+      }
+    });
+  }
+
+  _updateSeatTags() {
+    const sm = this.trip.seatManager;
+    document.querySelectorAll('.seat-tag[data-seat-tag-id]').forEach(tag => {
+      const id = tag.dataset.seatTagId;
+      const s = sm.getSeat(isNaN(id) ? id : parseInt(id));
+      if (!s || s.state === 'empty' || s.state === 'disabled') {
+        tag.innerHTML = '';
+        tag.className = 'seat-tag';
+        return;
+      }
+      tag.className = 'seat-tag seat-tag--' + s.state;
+      let parts = [`<span class="seat-tag__paid">${s.paid}</span> مدفوع`];
+      if (s.remaining > 0) parts.push(`<span class="seat-tag__due">${s.remaining}</span> متبقي`);
+      if (s.coveredBy != null) parts.push(`من #${s.coveredBy}`);
+      if (s.paidFor && s.paidFor.length) parts.push(`يغطي ${s.paidFor.length}`);
+      tag.innerHTML = parts.join(' · ');
+    });
+  }
+
+  _drawPaymentLinks() {
+    const floor = document.getElementById('vehicleFloor');
+    const svg = document.getElementById('paymentLinksSvg');
+    if (!floor || !svg) return;
+
+    const w = floor.clientWidth;
+    const h = floor.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = '';
+
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    defs.innerHTML =
+      '<marker id="linkArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">' +
+        '<path d="M0,0 L6,3 L0,6 Z" fill="var(--link-color, #3dd6c6)"></path>' +
+      '</marker>';
+    svg.appendChild(defs);
+
+    const floorRect = floor.getBoundingClientRect();
+    const links = this.trip.getPaymentLinks();
+
+    links.forEach(({ from, to }, i) => {
+      const fromEl = floor.querySelector(`.seat[data-seat-id="${from}"]`);
+      const toEl = floor.querySelector(`.seat[data-seat-id="${to}"]`);
+      if (!fromEl || !toEl) return;
+
+      const fr = fromEl.getBoundingClientRect();
+      const tr = toEl.getBoundingClientRect();
+      const x1 = fr.left + fr.width / 2 - floorRect.left;
+      const y1 = fr.top + fr.height / 2 - floorRect.top;
+      const x2 = tr.left + tr.width / 2 - floorRect.left;
+      const y2 = tr.top + tr.height / 2 - floorRect.top;
+
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - 28 - (i % 3) * 8;
+      const d = `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'payment-link-line');
+      path.setAttribute('marker-end', 'url(#linkArrow)');
+      svg.appendChild(path);
+    });
+  }
+
+  _afterPayment(payerId, result) {
+    this.trip.recordPayment(payerId, result);
+    this._refreshSeats();
+    this._updateStats();
+    this._persist();
+
+    if (result.change > 0) {
+      this._toast(`تم تحصيل ${result.received} ج.م · باقي ${result.change} ج.م`);
+      this._showGiveChangeModal(payerId);
+    } else {
+      this._toast(this._formatPaymentToast(result));
+    }
+  }
+
+  _showGiveChangeModal(payerId) {
+    const due = payerId != null
+      ? this.trip.getPendingChangeForSeat(payerId)
+      : this.trip.getTotalPendingChange();
+    if (due <= 0) {
+      this._toast('لا يوجد باقي مستحق');
+      return;
+    }
+
+    const payer = payerId != null ? payerId : null;
+    const last = this.trip.lastPayment;
+
+    const overlay = this._el('div', 'modal-overlay');
+    overlay.id = 'changeModal';
+    const modal = this._el('div', 'modal');
+    const handle = this._el('div', 'modal__handle');
+    const title = this._el('div', 'modal__title');
+    title.innerHTML = payer != null
+      ? `<span>مقعد ${payer}</span> — تسليم الباقي`
+      : 'تسليم الباقي';
+
+    const summary = this._el('div', 'change-summary');
+    summary.innerHTML =
+      `<div class="change-summary__hero">${due} <span>ج.م</span></div>` +
+      `<div class="change-summary__sub">` +
+        (payer != null
+          ? `الراكب في المقعد <strong>#${payer}</strong> ينتظر الباقي`
+          : 'يوجد باقي بانتظار التسليم') +
+      `</div>` +
+      (last
+        ? `<div class="change-summary__detail">` +
+            `<span>استُلم <strong>${last.received}</strong></span>` +
+            `<span>طُبّق <strong>${last.applied}</strong></span>` +
+          `</div>`
+        : '');
+
+    const inputGroup = this._el('div', 'modal__input-group');
+    const inputLabel = this._el('label');
+    inputLabel.textContent = 'مبلغ الباقي للتسليم (ج.م)';
+    const input = this._el('input', 'modal__input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = String(due);
+    input.step = '1';
+    input.value = due;
+    inputGroup.append(inputLabel, input);
+
+    const hint = this._el('p', 'modal__hint');
+    hint.textContent = 'أكد بعد تسليم الباقي للراكب.';
+    inputGroup.appendChild(hint);
+
+    const actions = this._el('div', 'modal__actions');
+
+    const giveAllBtn = this._el('button', 'btn btn--warning');
+    giveAllBtn.innerHTML = `✓ تم تسليم كامل الباقي (${due} ج.م)`;
+    giveAllBtn.addEventListener('click', () => {
+      const result = this.trip.giveChange(due, payer);
+      this._closeModal(overlay);
+      this._refreshSeats();
+      this._persist();
+      this._toast(`مقعد #${payer || '?'} استلم باقي ${result.given} ج.م`);
+    });
+
+    const giveBtn = this._el('button', 'btn btn--primary');
+    giveBtn.textContent = 'تأكيد المبلغ المدخل';
+    giveBtn.addEventListener('click', () => {
+      const amt = Math.floor(Number(input.value) || 0);
+      if (amt <= 0) {
+        input.focus();
+        input.style.borderColor = 'var(--seat-occupied)';
+        return;
+      }
+      const result = this.trip.giveChange(amt, payer);
+      this._closeModal(overlay);
+      this._refreshSeats();
+      this._persist();
+      if (result.remaining > 0) {
+        this._toast(`تم تسليم ${result.given} ج.م · متبقي ${result.remaining} ج.م`);
+      } else {
+        this._toast(`مقعد #${payer || '?'} استلم باقي ${result.given} ج.م`);
+      }
+    });
+
+    const laterBtn = this._el('button', 'btn btn--ghost');
+    laterBtn.textContent = 'لاحقاً';
+    laterBtn.addEventListener('click', () => {
+      this._closeModal(overlay);
+      this._toast(`الباقي ما زال مستحقاً على مقعد #${payer || '?'} : ${due} ج.م`);
+    });
+
+    actions.append(giveAllBtn, giveBtn, laterBtn);
+    modal.append(handle, title, summary, inputGroup, actions);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => {
+      overlay.classList.add('active');
+      input.focus();
+      input.select();
+    });
+
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) this._closeModal(overlay);
+    });
+  }
+
+  _refreshSeats() {
+    const buttons = document.querySelectorAll('#vehicleFloor .seat[data-seat-id]');
+    buttons.forEach(btn => {
+      const id = btn.dataset.seatId;
+      if (id === 'D') return;
+      const numId = isNaN(id) ? id : parseInt(id);
+      const seatData = this.trip.seatManager.getSeat(numId);
+      this._applySeatState(btn, seatData, numId);
+    });
+    this._updateSeatTags();
+    this._updateChangeIcons();
+    requestAnimationFrame(() => this._drawPaymentLinks());
+  }
+
+  // ── Seat tap logic ──
+  _onSeatTap(id) {
+    const seat = this.trip.seatManager.getSeat(id);
+    if (!seat || seat.state === 'disabled') return;
+
+    if (seat.state === 'empty') {
+      this.trip.seatManager.occupy(id);
+      this._refreshSeats();
+      this._updateStats();
+      this._persist();
+    }
+
+    this._showSeatModal(id);
+  }
+
+  _formatPaymentToast(result) {
+    const parts = [`استُلم ${result.received} ج.م`];
+    if (result.covered.length) {
+      parts.push(`دفع عن مقاعد ${result.covered.join('، ')}`);
+    }
+    if (result.change > 0) {
+      parts.push(`باقي ${result.change} ج.م`);
+    }
+    return parts.join(' · ');
+  }
+
+  _isSeatSelectableForPayment(s, payerId, sid) {
+    if (String(sid) === String(payerId)) return true;
+    if (!s) return false;
+    return s.state === 'occupied' || s.state === 'partial';
+  }
+
+  _buildSeatPicker(sm, payerId, selectedSet, onToggle) {
+    const layout = VEHICLE_LAYOUTS[this.trip.vehicleType];
+    const wrap = this._el('div', 'seat-picker');
+    const head = this._el('div', 'seat-picker__head');
+    head.innerHTML =
+      '<div class="seat-picker__title">اختر المقاعد للدفع عنها</div>' +
+      '<div class="seat-picker__hint">اضغط على المقاعد — نفس تخطيط المركبة</div>';
+    wrap.appendChild(head);
+
+    const shell = this._el('div', 'seat-picker__shell');
+    const floor = this._el('div', 'seat-picker__floor');
+
+    layout.rows.forEach(row => {
+      const rowEl = this._el(
+        'div',
+        'seat-row' +
+          (row.justify === 'space-between' ? ' seat-row--front' : '') +
+          (row.justify === 'start' ? ' seat-row--driver' : '')
+      );
+      row.seats.forEach(s => {
+        if (s === null) {
+          rowEl.appendChild(this._el('div', 'seat-aisle seat-aisle--mini'));
+          return;
+        }
+        const btn = this._el('button', 'seat seat--mini');
+        btn.type = 'button';
+        btn.dataset.seatId = s.id;
+
+        if (s.type === 'driver') {
+          btn.classList.add('seat--driver', 'seat--picker-static');
+          btn.disabled = true;
+          btn.innerHTML =
+            '<div class="seat__chair">' +
+              '<div class="seat__back"></div>' +
+              '<span class="seat__wheel" aria-hidden="true"></span>' +
+              '<div class="seat__cushion"><span class="seat-label">سائق</span></div>' +
+            '</div>';
+        } else {
+          const seatData = sm.getSeat(s.id);
+          this._applySeatState(btn, seatData, s.id);
+          const selectable = this._isSeatSelectableForPayment(seatData, payerId, s.id);
+          const isPayer = String(s.id) === String(payerId);
+          const isSelected = selectedSet.has(String(s.id));
+
+          btn.classList.add('seat--picker');
+          if (isPayer) btn.classList.add('seat--picker-payer');
+          if (isSelected) btn.classList.add('seat--picked');
+          if (!selectable) {
+            btn.classList.add('seat--picker-disabled');
+            btn.disabled = true;
+          } else {
+            btn.addEventListener('click', e => {
+              e.preventDefault();
+              onToggle(s.id, btn);
+            });
+          }
+        }
+        rowEl.appendChild(btn);
+      });
+      floor.appendChild(rowEl);
+    });
+
+    shell.appendChild(floor);
+    wrap.appendChild(shell);
+
+    const legend = this._el('div', 'seat-picker__legend');
+    legend.innerHTML =
+      '<span class="seat-picker__legend-item"><i class="dot dot--picked"></i> محدد</span>' +
+      '<span class="seat-picker__legend-item"><i class="dot dot--payer"></i> المقعد الدافع</span>' +
+      '<span class="seat-picker__legend-item"><i class="dot dot--paid"></i> مدفوع مسبقاً</span>';
+    wrap.appendChild(legend);
+
+    return wrap;
+  }
+
+  _refreshPickerSelection(pickerRoot, sm, payerId, selectedSet) {
+    pickerRoot.querySelectorAll('.seat--picker').forEach(btn => {
+      const sid = btn.dataset.seatId;
+      const seatData = sm.getSeat(isNaN(sid) ? sid : parseInt(sid));
+      const isPayer = String(sid) === String(payerId);
+      const isSelected = selectedSet.has(String(sid));
+      btn.classList.toggle('seat--picked', isSelected);
+      btn.classList.toggle('seat--picker-payer', isPayer);
+      btn.disabled = !this._isSeatSelectableForPayment(seatData, payerId, sid);
+      btn.classList.toggle('seat--picker-disabled', btn.disabled && !isPayer);
+    });
+  }
+
+  // ── Seat Modal ──
+  _showSeatModal(id) {
+    const seat = this.trip.seatManager.getSeat(id);
+    if (!seat) return;
+    const sm = this.trip.seatManager;
+    const selected = new Set([String(id)]);
+
+    const overlay = this._el('div', 'modal-overlay');
+    overlay.id = 'seatModal';
+    const modal = this._el('div', 'modal modal--wide');
+    const handle = this._el('div', 'modal__handle');
+    const title = this._el('div', 'modal__title');
+    title.innerHTML = `<span>مقعد</span> ${id} — تحصيل الأجرة`;
+
+    const getSelectedIds = () => Array.from(selected).map(s => (isNaN(s) ? s : parseInt(s)));
+
+    const payOthersRow = this._el('label', 'pay-toggle');
+    const payOthersInput = this._el('input', 'pay-toggle__input');
+    payOthersInput.type = 'checkbox';
+    payOthersInput.id = 'payOthersToggle';
+    const payOthersTrack = this._el('span', 'pay-toggle__track');
+    const payOthersText = this._el('span', 'pay-toggle__label');
+    payOthersText.textContent = 'الدفع عن مقاعد أخرى';
+    payOthersRow.append(payOthersText, payOthersInput, payOthersTrack);
+
+    let pickerRoot = null;
+
+    const inputGroup = this._el('div', 'modal__input-group');
+    const inputLabel = this._el('label');
+    inputLabel.textContent = 'المبلغ المستلم (ج.م)';
+    const input = this._el('input', 'modal__input');
+    input.type = 'number';
+    input.min = '1';
+    input.step = '1';
+    input.placeholder = String(seat.remaining || sm.fare);
+    input.value = sm.getSelectedDue(getSelectedIds()) || seat.remaining || sm.fare;
+    inputGroup.append(inputLabel, input);
+
+    const preview = this._el('div', 'payment-preview');
+    const updatePreview = () => {
+      const amt = Math.floor(Number(input.value) || 0);
+      const ids = getSelectedIds();
+      const due = sm.getSelectedDue(ids);
+      if (amt <= 0) {
+        preview.innerHTML = `<div>أدخل مبلغاً · المستحق المحدد: <strong>${due} ج.م</strong></div>`;
+        return;
+      }
+      const p = sm.previewPayment(id, amt, ids);
+      let html =
+        `<div>هذا المقعد (#${id}): <strong>${p.toSelf} ج.م</strong></div>`;
+      if (p.coverAmt > 0) {
+        html += `<div>مقاعد أخرى (${p.covered.length}): <strong>${p.coverAmt} ج.م</strong> · #${p.covered.join('، #')}</div>`;
+      }
+      if (p.change > 0) html += `<div>الباقي بعد التحصيل: <strong>${p.change} ج.م</strong></div>`;
+      if (amt < due) html += `<div class="payment-preview__warn">ناقص <strong>${due - amt} ج.م</strong> لتغطية المقاعد المحددة</div>`;
+      preview.innerHTML = html;
+    };
+    input.addEventListener('input', updatePreview);
+
+    const setPayOthersEnabled = enabled => {
+      payOthersInput.checked = enabled;
+      if (pickerRoot) pickerRoot.hidden = !enabled;
+      if (!enabled) {
+        selected.clear();
+        selected.add(String(id));
+        if (pickerRoot) this._refreshPickerSelection(pickerRoot, sm, id, selected);
+        input.value = sm.getSelectedDue(getSelectedIds()) || seat.remaining || sm.fare;
+      }
+      updatePreview();
+    };
+
+    const onToggle = (sid, btn) => {
+      if (String(sid) === String(id)) return;
+      const s = sm.getSeat(sid);
+      if (!this._isSeatSelectableForPayment(s, id, sid)) return;
+      const key = String(sid);
+      if (selected.has(key)) selected.delete(key);
+      else selected.add(key);
+      if (pickerRoot) this._refreshPickerSelection(pickerRoot, sm, id, selected);
+      input.value = sm.getSelectedDue(getSelectedIds());
+      updatePreview();
+      if (btn) btn.classList.toggle('seat--picked', selected.has(key));
+    };
+
+    pickerRoot = this._buildSeatPicker(sm, id, selected, onToggle);
+    pickerRoot.hidden = true;
+
+    payOthersInput.addEventListener('change', () => {
+      setPayOthersEnabled(payOthersInput.checked);
+    });
+
+    const actions = this._el('div', 'modal__actions');
+
+    const collectBtn = this._el('button', 'btn btn--success');
+    collectBtn.innerHTML = 'تحصيل الأجرة';
+    collectBtn.addEventListener('click', () => {
+      const amt = Math.floor(Number(input.value) || 0);
+      if (amt <= 0) {
+        input.focus();
+        input.style.borderColor = 'var(--seat-occupied)';
+        return;
+      }
+      const result = sm.collectPayment(id, amt, { selectedSeats: getSelectedIds() });
+      this._closeModal(overlay);
+      this._afterPayment(id, result);
+    });
+
+    const cancelBtn = this._el('button', 'btn btn--ghost');
+    cancelBtn.textContent = 'إلغاء';
+    cancelBtn.addEventListener('click', () => this._closeModal(overlay));
+
+    actions.append(collectBtn, cancelBtn);
+    modal.append(handle, title, payOthersRow, pickerRoot, inputGroup, preview, actions);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    setPayOthersEnabled(false);
+    requestAnimationFrame(() => {
+      overlay.classList.add('active');
+      input.focus();
+      input.select();
+    });
+
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) this._closeModal(overlay);
+    });
+  }
+
+  // ── Confirm Modal (small) ──
+  _showConfirmModal(title, message, onYes) {
+    const overlay = this._el('div', 'modal-overlay');
+    const modal = this._el('div', 'modal');
+    const handle = this._el('div', 'modal__handle');
+    const titleEl = this._el('div', 'modal__title');
+    titleEl.textContent = title;
+    const msg = this._el('p');
+    msg.style.color = 'var(--text-secondary)';
+    msg.style.fontSize = '0.95rem';
+    msg.textContent = message;
+
+    const actions = this._el('div', 'confirm-actions');
+    const yesBtn = this._el('button', 'btn btn--success');
+    yesBtn.textContent = 'نعم';
+    yesBtn.addEventListener('click', () => { this._closeModal(overlay); onYes(); });
+
+    const noBtn = this._el('button', 'btn btn--ghost');
+    noBtn.textContent = 'لا';
+    noBtn.addEventListener('click', () => this._closeModal(overlay));
+
+    actions.append(yesBtn, noBtn);
+    modal.append(handle, titleEl, msg, actions);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('active'));
+
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) this._closeModal(overlay);
+    });
+  }
+
+  _closeModal(overlay) {
+    overlay.classList.remove('active');
+    setTimeout(() => overlay.remove(), 300);
+  }
+
+  // ── Payment simulation ──
+  _simulatePassengers() {
+    if (this._simRunning) return;
+    this._simRunning = true;
+
+    const sm = this.trip.seatManager;
+    let targetIds = Object.keys(sm.seats)
+      .filter(id => sm.seats[id].state === 'occupied' || sm.seats[id].state === 'partial')
+      .map(id => (isNaN(id) ? id : parseInt(id)));
+
+    if (targetIds.length === 0) {
+      this._simRunning = false;
+      this._toast('كل المقاعد مدفوعة مسبقاً');
+      return;
+    }
+
+    const payCount = Math.max(1, Math.floor(targetIds.length * (0.4 + Math.random() * 0.4)));
+    const shuffled = targetIds.sort(() => Math.random() - 0.5).slice(0, payCount);
+
+    shuffled.forEach((id, i) => {
+      setTimeout(() => {
+        const seat = sm.getSeat(id);
+        if (!seat || seat.remaining <= 0) return;
+
+        const roll = Math.random();
+        let amount;
+        let selectedSeats = [id];
+
+        if (roll < 0.35) {
+          amount = seat.remaining;
+        } else if (roll < 0.7) {
+          const others = targetIds
+            .filter(sid => String(sid) !== String(id))
+            .sort(() => Math.random() - 0.5)
+            .slice(0, Math.floor(1 + Math.random() * 4));
+          selectedSeats = [id, ...others];
+          amount = sm.getSelectedDue(selectedSeats) + Math.floor(Math.random() * sm.fare);
+        } else {
+          amount = Math.max(1, Math.floor(seat.remaining * (0.3 + Math.random() * 0.5)));
+        }
+
+        const result = sm.collectPayment(id, amount, { selectedSeats });
+        this._afterPayment(id, result);
+
+        if (i === shuffled.length - 1) {
+          this._simRunning = false;
+          this._toast(`تم محاكاة دفع من ${shuffled.length} مقعد`);
+        }
+      }, i * 180);
+    });
+  }
+
+  // ── End Trip ──
+  _endTrip() {
+    const stats = this.trip.seatManager.getStats();
+    const layout = VEHICLE_LAYOUTS[this.trip.vehicleType];
+
+    const overlay = this._el('div', 'modal-overlay');
+    const modal = this._el('div', 'modal');
+    const handle = this._el('div', 'modal__handle');
+    const title = this._el('div', 'modal__title');
+    title.innerHTML = '🏁 ملخص الرحلة';
+
+    const section = this._el('div', 'summary-section');
+    const rows = [
+      ['المركبة', layout.name],
+      ['الركاب', stats.activePassengers],
+      ['الأجرة', `${this.trip.seatManager.fare} ج.م`],
+      ['المحصّل', `${stats.collected} ج.م`],
+      ['المتبقي', `${stats.remaining} ج.م`],
+      ['المتوقع', `${stats.expected} ج.م`],
+      ['التقدم', `${stats.pct}%`],
+      ['المدة', this.trip.getDuration()],
+    ];
+    rows.forEach(([k, v]) => {
+      const row = this._el('div', 'summary-row');
+      row.innerHTML = `<span class="summary-row__label">${k}</span><span class="summary-row__value">${v}</span>`;
+      section.appendChild(row);
+    });
+
+    const actions = this._el('div', 'modal__actions');
+    actions.style.marginTop = '20px';
+
+    const newTripBtn = this._el('button', 'btn btn--primary');
+    newTripBtn.textContent = '🚐 رحلة جديدة';
+    newTripBtn.addEventListener('click', () => {
+      this._closeModal(overlay);
+      this._resetTrip();
+    });
+
+    const closeBtn = this._el('button', 'btn btn--ghost');
+    closeBtn.textContent = 'إغلاق';
+    closeBtn.addEventListener('click', () => this._closeModal(overlay));
+
+    actions.append(newTripBtn, closeBtn);
+    modal.append(handle, title, section, actions);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('active'));
+
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) this._closeModal(overlay);
+    });
+  }
+
+  // ── Reset ──
+  _confirmReset() {
+    this._showConfirmModal('إعادة تعيين الرحلة', 'هل أنت متأكد من إعادة تعيين كل المقاعد؟', () => {
+      this._resetTrip();
+    });
+  }
+
+  _resetTrip() {
+    const fare = this.trip.seatManager.fare;
+    this.trip.start(this.trip.vehicleType, fare);
+    this._render();
+    this._persist();
+    this._toast('تمت إعادة تعيين الرحلة');
+  }
+
+  // ── Change Vehicle ──
+  _changeVehicle(type) {
+    if (type === 'custom') {
+      this._showLayoutEditor('custom');
+      return;
+    }
+    const fare = VEHICLE_LAYOUTS[type].defaultFare;
+    this.trip.start(type, fare);
+    this._render();
+    this._persist();
+    this._toast(`تم التبديل إلى ${VEHICLE_LAYOUTS[type].name}`);
+  }
+
+  // ── Layout Editor ──
+  _showLayoutEditor(forceType) {
+    const vehicleType = forceType || this.trip.vehicleType;
+
+    if (!this._isLayoutEditable(vehicleType)) {
+      this._toast('تخطيط الأتوبيس ثابت — استخدم ميكروباص أو تاكسي أو مخصص');
+      const sel = document.getElementById('vehicleSelect');
+      if (sel) sel.value = this.trip.vehicleType;
+      return;
+    }
+
+    const layout = VEHICLE_LAYOUTS[vehicleType];
+    const rowCounts = this._extractRowCounts(layout);
+
+    const overlay = this._el('div', 'modal-overlay');
+    const modal = this._el('div', 'modal modal--wide');
+    const handle = this._el('div', 'modal__handle');
+    const title = this._el('div', 'modal__title');
+    title.textContent = `تعديل التخطيط — ${layout.name}`;
+
+    const editor = this._el('div', 'layout-editor');
+
+    const rowsWrap = this._el('div', 'layout-editor__rows');
+    editor.appendChild(rowsWrap);
+
+    const renderRows = () => {
+      rowsWrap.innerHTML = '';
+      rowCounts.forEach((rc, i) => {
+        rc.label = i === 0 ? 'الأمام' : `صف ${i}`;
+        const item = this._el('div', 'layout-editor__row');
+        const label = this._el('div', 'layout-editor__row-label');
+        if (rc.hasDriver && rc.count === 0) {
+          label.textContent = `${rc.label} (سائق فقط)`;
+        } else if (rc.hasDriver) {
+          label.textContent = `${rc.label} (سائق + ${rc.count})`;
+        } else {
+          label.textContent = `${rc.label} — ${rc.count} مقعد`;
+        }
+
+        const controls = this._el('div', 'layout-editor__row-controls');
+
+        const minusBtn = this._el('button', 'layout-editor__btn');
+        minusBtn.type = 'button';
+        minusBtn.textContent = '−';
+        minusBtn.title = 'إزالة مقعد من هذا الصف';
+        minusBtn.addEventListener('click', () => {
+          const min = rc.hasDriver ? 0 : 1;
+          if (rc.count <= min) return;
+          rc.count--;
+          renderRows();
+        });
+
+        const countEl = this._el('span', 'layout-editor__count');
+        countEl.textContent = rc.count;
+
+        const plusBtn = this._el('button', 'layout-editor__btn');
+        plusBtn.type = 'button';
+        plusBtn.textContent = '+';
+        plusBtn.title = 'إضافة مقعد لهذا الصف';
+        plusBtn.addEventListener('click', () => {
+          if (rc.count >= 8) return;
+          rc.count++;
+          renderRows();
+        });
+
+        controls.append(minusBtn, countEl, plusBtn);
+
+        if (!rc.hasDriver && rowCounts.length > 2) {
+          const delRowBtn = this._el('button', 'layout-editor__del');
+          delRowBtn.type = 'button';
+          delRowBtn.textContent = '✕';
+          delRowBtn.title = 'حذف هذا الصف';
+          delRowBtn.addEventListener('click', () => {
+            rowCounts.splice(i, 1);
+            renderRows();
+          });
+          item.append(label, controls, delRowBtn);
+        } else {
+          item.append(label, controls);
+        }
+
+        rowsWrap.appendChild(item);
+      });
+    };
+
+    renderRows();
+
+    const rowBtns = this._el('div', 'layout-editor__actions');
+    const addRowBtn = this._el('button', 'btn btn--ghost btn--sm');
+    addRowBtn.textContent = '+ إضافة صف';
+    addRowBtn.addEventListener('click', () => {
+      if (rowCounts.length >= 10) return;
+      rowCounts.push({ label: `صف ${rowCounts.length}`, hasDriver: false, count: 3 });
+      renderRows();
+    });
+    rowBtns.appendChild(addRowBtn);
+    editor.appendChild(rowBtns);
+
+    const actions = this._el('div', 'modal__actions');
+    const applyBtn = this._el('button', 'btn btn--primary');
+    applyBtn.textContent = 'تطبيق التخطيط';
+    applyBtn.addEventListener('click', () => {
+      this._applyLayout(vehicleType, rowCounts);
+      this._closeModal(overlay);
+      const sel = document.getElementById('vehicleSelect');
+      if (sel) sel.value = vehicleType;
+      this._toast(`تم تحديث التخطيط — ${rowCounts.reduce((n, r) => n + r.count, 0)} مقعد`);
+    });
+
+    const cancelBtn = this._el('button', 'btn btn--ghost');
+    cancelBtn.textContent = 'إلغاء';
+    cancelBtn.addEventListener('click', () => {
+      this._closeModal(overlay);
+      const sel = document.getElementById('vehicleSelect');
+      if (sel) sel.value = this.trip.vehicleType;
+    });
+
+    actions.append(applyBtn, cancelBtn);
+    modal.append(handle, title, editor, actions);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('active'));
+
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) {
+        this._closeModal(overlay);
+        const sel = document.getElementById('vehicleSelect');
+        if (sel) sel.value = this.trip.vehicleType;
+      }
+    });
+  }
+
+  // ── Export ──
+  _exportSummary() {
+    const stats = this.trip.seatManager.getStats();
+    const layout = VEHICLE_LAYOUTS[this.trip.vehicleType];
+    const lines = [
+      '══════════════════════════════',
+      '      ملخص تحصيل الأجرة',
+      '══════════════════════════════',
+      '',
+      `التاريخ   : ${this._formatDate()}`,
+      `المركبة   : ${layout.name}`,
+      `الأجرة    : ${this.trip.seatManager.fare} ج.م`,
+      `المدة     : ${this.trip.getDuration()}`,
+      '',
+      `إجمالي المقاعد : ${stats.total}`,
+      `الركاب          : ${stats.activePassengers}`,
+      `مدفوع           : ${stats.paid}`,
+      `جزئي / غير مدفوع: ${stats.occupied + stats.partial}`,
+      '',
+      `المحصّل  : ${stats.collected} ج.م`,
+      `المتبقي  : ${stats.remaining} ج.م`,
+      `المتوقع  : ${stats.expected} ج.م`,
+      `التقدم   : ${stats.pct}%`,
+      '',
+      '── تفاصيل المقاعد ──',
+    ];
+
+    Object.entries(this.trip.seatManager.seats).forEach(([id, s]) => {
+      if (s.state !== 'empty' && s.state !== 'disabled') {
+        let line = `  مقعد ${id}: ${s.state} | مدفوع: ${s.paid}/${this.trip.seatManager.fare} | متبقي: ${s.remaining}`;
+        if (s.coveredBy != null) line += ` | مدفوع من: ${s.coveredBy}`;
+        if (s.paidFor && s.paidFor.length) line += ` | دفع عن: ${s.paidFor.join(',')}`;
+        lines.push(line);
+      }
+    });
+    lines.push('', '══════════════════════════════');
+
+    const text = lines.join('\n');
+
+    // Try clipboard first
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        this._toast('تم نسخ الملخص!');
+      }).catch(() => {
+        this._downloadText(text);
+      });
+    } else {
+      this._downloadText(text);
+    }
+  }
+
+  _downloadText(text) {
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `trip_summary_${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this._toast('تم تنزيل الملخص');
+  }
+
+  // ── Persist ──
+  _persist() {
+    StorageManager.save({
+      theme: this.theme,
+      trip: this.trip.serialize(),
+      layoutOverrides: this.layoutOverrides,
+    });
+  }
+
+  // ── Clock ──
+  _startClock() {
+    setInterval(() => {
+      const el = document.getElementById('dateDisplay');
+      if (el) el.textContent = this._formatDate();
+    }, 30000);
+  }
+
+  // ── Toast ──
+  _toast(msg) {
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+      container = this._el('div', 'toast-container');
+      document.body.appendChild(container);
+    }
+    const t = this._el('div', 'toast');
+    t.textContent = msg;
+    container.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  // ── Helpers ──
+  _el(tag, className) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    return el;
+  }
+
+  _setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  _stateLabel(state) {
+    const map = { empty: 'فارغ', occupied: 'مشغول (غير مدفوع)', paid: 'مدفوع', partial: 'جزئي', disabled: 'معطّل' };
+    return map[state] || state;
+  }
+
+  _formatDate() {
+    const now = new Date();
+    return now.toLocaleDateString('ar-EG', {
+      weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  _bindGlobalEvents() {
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const modal = document.querySelector('.modal-overlay.active');
+        if (modal) this._closeModal(modal);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      this._mountControls();
+      this._syncStatsPanelVisibility();
+      requestAnimationFrame(() => this._drawPaymentLinks());
+    });
+  }
+}
+
+// ─── Boot ────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  new UI();
+});
+
+  </script>
+</body>
+</html>
